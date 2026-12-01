@@ -1,0 +1,135 @@
+-- =====================================================================
+-- LoL Tracker - sample data (small set for demo / testing the reports)
+-- Run this in MySQL Workbench against the leaguechampreport database.
+-- Codes are looked up by name, so auto-increment values don't matter.
+-- Values are made-up sample data, not real game statistics.
+-- =====================================================================
+USE leaguechampreport;
+
+-- OPTIONAL: wipe existing rows first (uncomment ONLY if you want a clean start)
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- DELETE FROM Champion_Item_Build;
+-- DELETE FROM Champion_Patch_Stats;
+-- DELETE FROM Patch_Change;
+-- DELETE FROM Champion_Ability;
+-- DELETE FROM Item;
+-- DELETE FROM Patch;
+-- DELETE FROM Champion;
+-- SET FOREIGN_KEY_CHECKS = 1;
+
+-- ---------------------------------------------------------------------
+-- Champion (8)
+-- ---------------------------------------------------------------------
+-- Skips any champion whose name already exists (e.g. Ahri, Thresh), so it is safe to run on top of backup.sql
+INSERT INTO Champion (champion_name, title, class, resource_type, base_HP, attack_range, release_date, active)
+SELECT * FROM (
+SELECT 'Ahri' AS champion_name, 'the Nine-Tailed Fox' AS title, 'Mage' AS class, 'Mana' AS resource_type, 590 AS base_HP, 550 AS attack_range, '2011-12-14' AS release_date, 1 AS active
+UNION ALL SELECT 'Garen',  'The Might of Demacia',   'Fighter',  'None',   690, 175, '2010-04-27', 1
+UNION ALL SELECT 'Jinx',   'the Loose Cannon',       'Marksman', 'Mana',   630, 525, '2013-10-10', 1
+UNION ALL SELECT 'Leona',  'the Radiant Dawn',       'Tank',     'Mana',   646, 125, '2011-07-13', 1
+UNION ALL SELECT 'Zed',    'the Master of Shadows',  'Assassin', 'Energy', 654, 125, '2012-11-13', 1
+UNION ALL SELECT 'Lux',    'the Lady of Luminosity', 'Mage',     'Mana',   560, 550, '2010-10-19', 1
+UNION ALL SELECT 'Thresh', 'the Chain Warden',       'Support',  'Mana',   560, 450, '2013-01-23', 1
+UNION ALL SELECT 'Darius', 'the Hand of Noxus',      'Fighter',  'None',   652, 175, '2012-05-23', 1
+) AS t
+WHERE NOT EXISTS (SELECT 1 FROM Champion c WHERE c.champion_name = t.champion_name);
+
+-- ---------------------------------------------------------------------
+-- Ability (10)
+-- ---------------------------------------------------------------------
+INSERT INTO Champion_Ability (champion_code, ability_name, key_slot, description, cooldown) VALUES
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  'Orb of Deception',          'Q', 'Throws an orb that damages enemies going out and coming back.', 7.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  'Fox-Fire',                  'W', 'Releases fox-fires that seek nearby enemies.', 9.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  'Spirit Rush',               'R', 'Dashes forward and fires essence bolts at enemies.', 110.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), 'Decisive Strike',           'Q', 'Gains speed, then silences and damages the next attack target.', 8.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), 'Judgment',                  'E', 'Spins his sword rapidly, damaging nearby enemies.', 9.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), 'Demacian Justice',          'R', 'Deals heavy damage to an enemy champion based on missing health.', 120.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  'Switcheroo!',               'Q', 'Swaps between a minigun and a rocket launcher.', 0.9),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  'Super Mega Death Rocket!',  'R', 'Fires a long-range rocket that deals more damage over distance.', 85.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   'Razor Shuriken',            'Q', 'Throws shurikens that damage enemies they pass through.', 6.0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   'Death Mark',                'R', 'Becomes untargetable and marks an enemy for delayed damage.', 120.0);
+
+-- ---------------------------------------------------------------------
+-- Item (8)
+-- ---------------------------------------------------------------------
+INSERT INTO Item (item_name, description, gold_cost, item_category, active) VALUES
+('Infinity Edge',          'Increases attack damage and critical strike damage.', 3400, 'Attack Damage', 1),
+('Bloodthirster',          'Grants attack damage and life steal.',                3400, 'Attack Damage', 1),
+('Kraken Slayer',          'Grants attack damage and bonus damage on repeated attacks.', 3100, 'Attack Damage', 1),
+('Lord Dominik''s Regards','Grants attack damage and bonus damage to tanky enemies.',    3000, 'Attack Damage', 1),
+('Rabadon''s Deathcap',    'Greatly increases ability power.',                    3600, 'Ability Power', 1),
+('Shadowflame',            'Grants ability power and magic penetration.',         3200, 'Ability Power', 1),
+('Thornmail',              'Grants armor and reflects damage to attackers.',      2700, 'Defense',       1),
+('Sunfire Aegis',          'Grants health and armor and burns nearby enemies.',   3200, 'Defense',       1);
+
+-- ---------------------------------------------------------------------
+-- Patch (4)  - two in October, two in November 2026
+-- ---------------------------------------------------------------------
+INSERT INTO Patch (patch_number, release_date, total_games_analyzed, patch_notes_summary) VALUES
+('26.19', '2026-10-08', 2400, 'Early-game assassin tuning and minor marksman buffs.'),
+('26.20', '2026-10-22', 2550, 'Support item adjustments and mage balance pass.'),
+('26.21', '2026-11-05', 2600, 'Mage and fighter adjustments; bruiser items tweaked.'),
+('26.22', '2026-11-19', 2500, 'Marksman nerfs and tank buffs ahead of the new season.');
+
+-- ---------------------------------------------------------------------
+-- Patch_Change (8)
+-- ---------------------------------------------------------------------
+INSERT INTO Patch_Change (patch_number, champion_code, change_type, change_description) VALUES
+('26.19', (SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),    'Nerf',       'Q damage reduced at early levels.'),
+('26.20', (SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),   'Buff',       'Passive attack speed bonus increased.'),
+('26.20', (SELECT champion_code FROM Champion WHERE champion_name = 'Thresh'), 'Adjustment', 'Lantern shield now scales with level.'),
+('26.21', (SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),   'Nerf',       'Orb of Deception damage reduced.'),
+('26.21', (SELECT champion_code FROM Champion WHERE champion_name = 'Garen'),  'Buff',       'Decisive Strike cooldown reduced.'),
+('26.21', (SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),    'Adjustment', 'Death Mark damage delay adjusted.'),
+('26.22', (SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),   'Nerf',       'Rocket damage reduced at maximum range.'),
+('26.22', (SELECT champion_code FROM Champion WHERE champion_name = 'Leona'),  'Buff',       'Base armor increased.');
+
+-- ---------------------------------------------------------------------
+-- Champion_Patch_Stats (14) - October (26.20) vs November (26.21)
+-- columns: champion, patch, lane, games_played, wins, bans
+-- ---------------------------------------------------------------------
+INSERT INTO Champion_Patch_Stats (champion_code, patch_number, lane, games_played, wins, bans) VALUES
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  '26.20', 'Mid',     420, 212, 130),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.20', 'Top',     300, 160,  60),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.20', 'Mid',      40,  18,   0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.20', 'Bot',     380, 185,  90),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   '26.20', 'Mid',     250, 122, 210),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   '26.20', 'Top',      60,  27,   0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Leona'), '26.20', 'Support', 280, 150,  70),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  '26.21', 'Mid',     410, 203, 125),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.21', 'Top',     320, 178,  50),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.21', 'Mid',      35,  16,   0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', 'Bot',     400, 204, 100),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   '26.21', 'Mid',     230, 108, 220),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Zed'),   '26.21', 'Top',      55,  24,   0),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Leona'), '26.21', 'Support', 270, 150,  65);
+
+-- ---------------------------------------------------------------------
+-- Champion_Item_Build (10) - patch 26.21 (November)
+-- columns: champion, patch, item, times_built
+-- ---------------------------------------------------------------------
+INSERT INTO Champion_Item_Build (champion_code, patch_number, item_code, times_built) VALUES
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Infinity Edge'),           210),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Kraken Slayer'),           180),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Bloodthirster'),           120),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Lord Dominik''s Regards'),  95),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Thornmail'),               20),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Jinx'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Sunfire Aegis'),            15),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Rabadon''s Deathcap'),    240),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Ahri'),  '26.21', (SELECT item_code FROM Item WHERE item_name = 'Shadowflame'),           190),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.21', (SELECT item_code FROM Item WHERE item_name = 'Thornmail'),              150),
+((SELECT champion_code FROM Champion WHERE champion_name = 'Garen'), '26.21', (SELECT item_code FROM Item WHERE item_name = 'Sunfire Aegis'),           130);
+
+
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+TRUNCATE TABLE Champion_Item_Build;
+TRUNCATE TABLE Champion_Patch_Stats;
+TRUNCATE TABLE Patch_Change;
+TRUNCATE TABLE Champion_Ability;
+TRUNCATE TABLE Item;
+TRUNCATE TABLE Patch;
+TRUNCATE TABLE Champion;
+
+SET FOREIGN_KEY_CHECKS = 1;
